@@ -7,10 +7,6 @@ and this project's packages adheres to [Semantic Versioning](http://semver.org/s
 
 ## [Unreleased]
 
-### Fixed
-
-- Restore the Prometheus Operator's `update` permission on the `finalizers` of Alertmanager, Prometheus, PrometheusAgent and ThanosRuler, so it can create their workloads again on clusters with the `OwnerReferencesPermissionEnforcement` admission plugin.
-
 ## [25.0.1] - 2026-11-26
 
 ### Added
