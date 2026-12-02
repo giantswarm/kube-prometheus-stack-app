@@ -18,6 +18,15 @@ kyvernoPolicyExceptions:
     # -- Renders the kyverno.io/v2 PolicyException, which applies to ClusterPolicies only. Will be used as a global switch in a future release.
     enabled: true
 
+ciliumNetworkPolicy:
+  enabled: true
+  kubeStateMetrics:
+    egress: []
+    ingress: []
+  prometheusOperator:
+    egress: []
+    ingress: []
+
 kube-prometheus-stack:
   # Full list of values can be found at:
   # https://github.com/prometheus-community/helm-charts/blob/main/charts/kube-prometheus-stack/values.yaml
@@ -320,15 +329,7 @@ kube-prometheus-stack:
       # - clusterroles
       # - roles
     networkPolicy:
-      enabled: true
-      egress:
-      - ports:
-        # Kubernetes API server
-        - protocol: TCP
-          port: 443
-        # Kubernetes API server
-        - protocol: TCP
-          port: 6443
+      enabled: false
     podAnnotations:
       cluster-autoscaler.kubernetes.io/safe-to-evict: "true"
     podSecurityPolicy:
@@ -409,7 +410,7 @@ kube-prometheus-stack:
         repository: giantswarm/prometheus-config-reloader
     prometheusDefaultBaseImage: giantswarm/prometheus
     networkPolicy:
-      enabled: true
+      enabled: false
     secretFieldSelector: "type!=helm.sh/release.v1"
     thanosImage:
       repository: giantswarm/thanos

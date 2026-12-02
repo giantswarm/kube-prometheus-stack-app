@@ -1,0 +1,74 @@
+{{- $kps := index .Values "kube-prometheus-stack" }}
+{{- $ksm := index $kps "kube-state-metrics" }}
+{{- if $kps.kubeStateMetrics.enabled }}
+{{- if .Values.ciliumNetworkPolicy.enabled }}
+{{- $cnp := .Values.ciliumNetworkPolicy.kubeStateMetrics }}
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ printf "%s-kube-state-metrics" .Release.Name | trunc 63 | trimSuffix "-" }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "kube-prometheus-stack.labels" . | nindent 4 }}
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: kube-state-metrics
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  egress:
+  {{- with $cnp.egress }}
+    {{- toYaml . | nindent 4 }}
+  {{- else }}
+    - toEntities:
+        - kube-apiserver
+  {{- end }}
+  ingress:
+  {{- with $cnp.ingress }}
+    {{- toYaml . | nindent 4 }}
+  {{- else }}
+    {{- include "giantswarm.cnp.fromAlloyMetrics" . | nindent 4 }}
+      toPorts:
+        - ports:
+            - port: {{ dig "service" "port" 8080 $ksm | quote }}
+              protocol: TCP
+            {{- if dig "selfMonitor" "enabled" false $ksm }}
+            - port: {{ dig "selfMonitor" "telemetryPort" 8081 $ksm | quote }}
+              protocol: TCP
+            {{- end }}
+  {{- end }}
+{{- else }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ printf "%s-kube-state-metrics" .Release.Name | trunc 63 | trimSuffix "-" }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "kube-prometheus-stack.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: kube-state-metrics
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  policyTypes:
+    - Ingress
+    - Egress
+  egress:
+    {{- include "giantswarm.np.egressKubeAPIServer" . | nindent 4 }}
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: alloy
+              app.kubernetes.io/instance: alloy-metrics
+      ports:
+        - port: {{ dig "service" "port" 8080 $ksm }}
+          protocol: TCP
+        {{- if dig "selfMonitor" "enabled" false $ksm }}
+        - port: {{ dig "selfMonitor" "telemetryPort" 8081 $ksm }}
+          protocol: TCP
+        {{- end }}
+{{- end }}
+{{- end }}
