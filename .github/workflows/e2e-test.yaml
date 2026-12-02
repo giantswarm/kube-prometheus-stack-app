@@ -17,7 +17,7 @@ jobs:
 
           helm dependency update ./helm/kube-prometheus-stack/
       
-          helm --kube-context kind-chart-testing install e2e-test-prometheus-operator ./helm/kube-prometheus-stack/ --wait
+          helm --kube-context kind-chart-testing install e2e-test-prometheus-operator ./helm/kube-prometheus-stack/ --set ciliumNetworkPolicy.enabled=false --wait
 
           kubectl --context kind-chart-testing wait pod --for=condition=Ready -l app=kube-prometheus-stack-operator
 
