@@ -1,0 +1,44 @@
+{{- $op := index .Values "kube-prometheus-stack" "prometheusOperator" }}
+{{- if and .Values.ciliumNetworkPolicy.enabled $op.enabled }}
+{{- $cnp := .Values.ciliumNetworkPolicy.prometheusOperator }}
+{{- $tls := dig "tls" "enabled" true $op }}
+{{- $port := ternary (dig "tls" "internalPort" 10250 $op) 8080 $tls }}
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ printf "%s-operator" .Release.Name | trunc 63 | trimSuffix "-" }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "kube-prometheus-stack.labels" . | nindent 4 }}
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/component: prometheus-operator
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  egress:
+  {{- with $cnp.egress }}
+    {{- toYaml . | nindent 4 }}
+  {{- else }}
+    - toEntities:
+        - kube-apiserver
+  {{- end }}
+  ingress:
+  {{- with $cnp.ingress }}
+    {{- toYaml . | nindent 4 }}
+  {{- else }}
+    {{- if and $tls (dig "admissionWebhooks" "enabled" true $op) }}
+    - fromEntities:
+        - kube-apiserver
+        - remote-node
+      toPorts:
+        - ports:
+            - port: {{ $port | quote }}
+              protocol: TCP
+    {{- end }}
+    {{- include "giantswarm.cnp.fromAlloyMetrics" . | nindent 4 }}
+      toPorts:
+        - ports:
+            - port: {{ $port | quote }}
+              protocol: TCP
+  {{- end }}
+{{- end }}
