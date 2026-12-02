@@ -1,8 +1,9 @@
 {{- $op := index .Values "kube-prometheus-stack" "prometheusOperator" }}
-{{- if and .Values.ciliumNetworkPolicy.enabled $op.enabled }}
+{{- if $op.enabled }}
 {{- $cnp := .Values.ciliumNetworkPolicy.prometheusOperator }}
 {{- $tls := dig "tls" "enabled" true $op }}
 {{- $port := ternary (dig "tls" "internalPort" 10250 $op) 8080 $tls }}
+{{- if .Values.ciliumNetworkPolicy.enabled }}
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
 metadata:
@@ -41,4 +42,27 @@ spec:
             - port: {{ $port | quote }}
               protocol: TCP
   {{- end }}
+{{- else }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ printf "%s-operator" .Release.Name | trunc 63 | trimSuffix "-" }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "kube-prometheus-stack.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: prometheus-operator
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  policyTypes:
+    - Ingress
+    - Egress
+  egress:
+    {{- include "giantswarm.np.egressKubeAPIServer" . | nindent 4 }}
+  ingress:
+    - ports:
+        - port: {{ $port }}
+          protocol: TCP
+{{- end }}
 {{- end }}
