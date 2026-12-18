@@ -9,7 +9,11 @@ and this project's packages adheres to [Semantic Versioning](http://semver.org/s
 
 ### Changed
 
-- Replace the upstream network policies of kube-state-metrics, the Prometheus Operator and its admission webhook jobs with Giant Swarm CiliumNetworkPolicies: egress to the kube-apiserver only, metrics ingress from alloy-metrics only, and webhook ingress from the kube-apiserver only. When `ciliumNetworkPolicy.enabled` is off, ship equivalent NetworkPolicies instead.
+- Replace the upstream network policies of kube-state-metrics, the Prometheus Operator and its admission webhook jobs with Giant Swarm CiliumNetworkPolicies: egress to the kube-apiserver only, metrics ingress from alloy-metrics and the chart's own Prometheus only, and webhook ingress from the kube-apiserver only. When `ciliumNetworkPolicy.enabled` is off, ship equivalent NetworkPolicies instead.
+
+### Fixed
+
+- Replace `+` in the version label, so releases installed through Flux are accepted by the API server.
 
 ## [25.0.1] - 2026-11-26
 

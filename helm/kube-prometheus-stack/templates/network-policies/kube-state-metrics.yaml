@@ -26,7 +26,7 @@ spec:
   {{- with $cnp.ingress }}
     {{- toYaml . | nindent 4 }}
   {{- else }}
-    {{- include "giantswarm.cnp.fromAlloyMetrics" . | nindent 4 }}
+    {{- include "giantswarm.cnp.fromScrapers" . | nindent 4 }}
       toPorts:
         - ports:
             - port: {{ dig "service" "port" 8080 $ksm | quote }}
@@ -63,6 +63,11 @@ spec:
             matchLabels:
               app.kubernetes.io/name: alloy
               app.kubernetes.io/instance: alloy-metrics
+        {{- if dig "prometheus" "enabled" true $kps }}
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: prometheus
+        {{- end }}
       ports:
         - port: {{ dig "service" "port" 8080 $ksm }}
           protocol: TCP

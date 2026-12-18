@@ -36,7 +36,7 @@ spec:
             - port: {{ $port | quote }}
               protocol: TCP
     {{- end }}
-    {{- include "giantswarm.cnp.fromAlloyMetrics" . | nindent 4 }}
+    {{- include "giantswarm.cnp.fromScrapers" . | nindent 4 }}
       toPorts:
         - ports:
             - port: {{ $port | quote }}
