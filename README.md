@@ -2,7 +2,7 @@
 
 # Kube Prometheus Stack App
 
-Giant Swarm offers Prometheus Operator as a [managed app](https://docs.giantswarm.io/changes/managed-apps/) which can be installed in any clusters.
+Giant Swarm offers Prometheus Operator as a [managed app](https://docs.giantswarm.io/overview/fleet-management/app-management/) which can be installed in any clusters.
 
 **Table of Contents:**
 
@@ -11,7 +11,7 @@ Giant Swarm offers Prometheus Operator as a [managed app](https://docs.giantswar
 - [Upgrading](#upgrading)
 - [Configuration](#configuration)
 - [Limitations](#limitations)
-- [Credit](#credits)
+- [Credit](#credit)
 
 ## Requirements
 
@@ -22,9 +22,9 @@ In this regard, you need to install the `prometheus-operator-crd` app compatible
 
 There are several ways to install this app onto a workload cluster.
 
-- [Using GitOps to instantiate the App](https://docs.giantswarm.io/advanced/gitops/#installing-managed-apps)
-- [Using our web interface](https://docs.giantswarm.io/ui-api/web/app-platform/#installing-an-app).
-- By creating an [App resource](https://docs.giantswarm.io/ui-api/management-api/crd/apps.application.giantswarm.io/) in the management cluster as explained in [Getting started with App Platform](https://docs.giantswarm.io/app-platform/getting-started/).
+- [Using GitOps to instantiate the App](https://docs.giantswarm.io/tutorials/continuous-deployment/apps/add-appcr/)
+- [Using our web interface](https://docs.giantswarm.io/overview/developer-portal/).
+- By creating an [App resource](https://docs.giantswarm.io/reference/platform-api/crd/apps.application.giantswarm.io/) in the management cluster as explained in [Getting started with App Platform](https://docs.giantswarm.io/getting-started/install-an-application/).
 
 ## Upgrading
 
@@ -80,7 +80,7 @@ This version upgrades the kube-prometheus-stack chart from 32.x to 44.x and brin
 
 ⚠️ The chart is enabling VPA and hence removing the configured resource requests and limits for the prometheus operator.
 
-⚠️ If you are using the node-exporter subchart, you need to delete it prior to the upgrade as per https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack#from-39x-to-40x
+⚠️ If you are using the node-exporter subchart, you need to delete it prior to the upgrade as per https://github.com/prometheus-community/helm-charts/blob/main/charts/kube-prometheus-stack/UPGRADE.md#from-39x-to-40x
 
 #### Values diff:
 
@@ -462,7 +462,7 @@ data:
         enabled: true
 ```
 
-See our [full reference on how to configure apps](https://docs.giantswarm.io/app-platform/app-configuration/) for more details.
+See our [full reference on how to configure apps](https://docs.giantswarm.io/tutorials/fleet-management/app-platform/app-configuration/) for more details.
 
 ### Good to know
 
