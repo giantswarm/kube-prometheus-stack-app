@@ -84,6 +84,7 @@ Kubernetes: `>=1.25.0-0`
 | kube-prometheus-stack.kube-state-metrics.collectors[8] | string | `"jobs"` |  |
 | kube-prometheus-stack.kube-state-metrics.collectors[9] | string | `"leases"` |  |
 | kube-prometheus-stack.kube-state-metrics.image.repository | string | `"giantswarm/kube-state-metrics"` |  |
+| kube-prometheus-stack.kube-state-metrics.image.tag | string | `"v2.21.0"` |  |
 | kube-prometheus-stack.kube-state-metrics.metricLabelsAllowlist[0] | string | `"cronjobs=[application.giantswarm.io/team, app.kubernetes.io/name]"` |  |
 | kube-prometheus-stack.kube-state-metrics.metricLabelsAllowlist[1] | string | `"jobs=[application.giantswarm.io/team, app.kubernetes.io/name]"` |  |
 | kube-prometheus-stack.kube-state-metrics.metricLabelsAllowlist[2] | string | `"daemonsets=[application.giantswarm.io/team, app.kubernetes.io/name, app.kubernetes.io/component, app.kubernetes.io/instance, app.kubernetes.io/version, giantswarm.io/service-type, helm.toolkit.fluxcd.io/name, helm.toolkit.fluxcd.io/namespace]"` |  |

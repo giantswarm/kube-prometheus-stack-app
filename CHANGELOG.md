@@ -7,6 +7,15 @@ and this project's packages adheres to [Semantic Versioning](http://semver.org/s
 
 ## [Unreleased]
 
+### Changed
+
+- Pin `kube-state-metrics` to [v2.21.0](https://github.com/kubernetes/kube-state-metrics/releases/tag/v2.21.0) (from `v2.20.0`). With custom resource state enabled, `v2.20.0` rebuilds all its stores whenever a CRD changes, and scrapes during a rebuild can return partial data.
+  - `kube_pod_init_container_resource_requests` and `kube_pod_init_container_resource_limits` no longer expose the `node` label of the pod. In Prometheus, `node` is now the node `kube-state-metrics` runs on. Join on `kube_pod_info` to get the node of the pod.
+  - The metrics of admission webhook configurations no longer expose an empty `namespace` label. In Prometheus, `namespace` is now the namespace of `kube-state-metrics`.
+  - `kube_pod_resourceclaim_info` renames the labels `resourceclaim_name` to `resourceclaim` and `resourceclaim_template_name` to `resourceclaimtemplate`.
+  - CronJob schedules are parsed like in the Kubernetes CronJob controller, so `kube_cronjob_next_schedule_time` can change for some schedules.
+  - Malformed `metricLabelsAllowlist` values now stop `kube-state-metrics` from starting.
+
 ## [25.0.1] - 2026-11-26
 
 ### Added

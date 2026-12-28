@@ -273,6 +273,9 @@ kube-prometheus-stack:
   kube-state-metrics:
     image:
       repository: giantswarm/kube-state-metrics
+      # With custom resource state enabled, v2.20.0 can return partial scrapes whenever a CRD changes.
+      # Remove the pin once the kube-prometheus-stack dependency ships v2.21.0 or later (94.7.0 and up).
+      tag: v2.21.0
     metricLabelsAllowlist:
     - cronjobs=[application.giantswarm.io/team, app.kubernetes.io/name]
     - jobs=[application.giantswarm.io/team, app.kubernetes.io/name]
